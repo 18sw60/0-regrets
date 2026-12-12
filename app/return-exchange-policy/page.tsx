@@ -1,7 +1,7 @@
 import Link from "next/link";
 import "./style.css";
 
-export const metadata={title:"Exchange & return policy",description:"How to request an exchange or eligible return from 0 Regrets, including timelines, contact details and the Nawabshah return address."};
+export const metadata={title:"Exchange & return policy",description:"How to request an exchange or eligible return from 0 Regrets, including timelines, contact details and the Nawabshah return address.",alternates:{canonical:"/return-exchange-policy"}};
 
 export default function Returns(){return <main className="returns-page"><div className="returns-inner"><p className="returns-eyebrow">0 REGRETS / CUSTOMER CARE</p><h1>Exchange & return policy</h1><p className="returns-lead">If your order arrives damaged, defective, or different from what you ordered, contact us so we can put it right. Eligible items can be exchanged or returned for a refund.</p>
 <section><h2>When can I request an exchange or return?</h2><p>Contact us within <strong>3 days of delivery</strong> if an item is faulty, damaged, defective, or does not match the product you ordered. Send clear photographs of the item and the issue within <strong>4 days of delivery</strong>. Exchange or return requests must be made within <strong>7 days of delivery</strong>.</p><p>We review each request individually and may ask for your order number, photographs, and details of the issue before approving a return or exchange.</p></section>

@@ -3,7 +3,7 @@ import { shippingSettings } from "../../lib/operations";
 import "../return-exchange-policy/style.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Shipping and payment" };
+export const metadata = { title: "Shipping and payment", alternates: { canonical: "/policies" } };
 
 export default function Policies() {
   const shipping = shippingSettings();

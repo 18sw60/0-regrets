@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import ProductDetail from "../../../components/ProductDetail";
 import { catalogProducts } from "../../../lib/orders";
+import { seoSite } from "../../../lib/seo-url";
 import type {Product} from "../../../data/products";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -25,7 +26,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const item:Product|undefined = catalogProducts().find((p) => p.slug === slug&&p.status==="active");
   if (!item) notFound();
   const index = catalogProducts().findIndex(p=>p.slug===slug);
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const base = seoSite().origin;
   const schema = { "@context": "https://schema.org", "@type": "Product", name: `${item.name} – ${item.color}`, description: item.description, color:item.color,
     additionalProperty:Object.entries(item.attributes||{}).filter(([key])=>key==="gsm"||key==="fit").map(([key,value])=>({"@type":"PropertyValue",name:key==="gsm"?"Fabric weight":"Fit",value})),
     image: item.gallery.map(photo => `${base}/images/gallery/${photo.id}.jpg`), sku: item.slug, brand: { "@type": "Brand", name: "0 Regrets" },

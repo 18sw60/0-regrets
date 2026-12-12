@@ -2,6 +2,7 @@ import local from "next/font/local";
 import type { Metadata } from "next";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
+import { seoSite } from "../lib/seo-url";
 const serif = local({
   src: "../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2",
   variable: "--display",
@@ -10,7 +11,7 @@ const sans = local({
   src: "../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
 });
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(seoSite().origin),
   title: { default: "0 Regrets | Hoodies, Trousers & Streetwear in Pakistan", template: "%s | 0 Regrets" },
   description: "Shop oversized hoodies, graphic tees and relaxed trousers in Pakistan. Explore the 0 Regrets streetwear collection, fits, colours and product details.",
   robots: { index: true, follow: true },
