@@ -1,0 +1,12 @@
+.admin-reviews-head{display:flex;justify-content:space-between;align-items:start;gap:20px}
+.admin-reviews-head h2{margin:0 0 8px}
+.admin-reviews-head p{margin:0 0 22px;color:#6b6760}
+.admin-review{padding:22px 0;border-top:1px solid #e2ddd3}
+.admin-review-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:13px}
+.admin-review-meta span{padding:4px 8px;background:#f5f2ec;text-transform:capitalize}
+.admin-review-meta time,.admin-review small{color:#6b6760}
+.admin-review-rating{color:#743135;font-size:22px;letter-spacing:2px;margin:12px 0}
+.admin-review h3{margin:0 0 8px}
+.admin-review>p:not(.admin-review-rating){margin:0 0 12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+@media(max-width:600px){.admin-reviews-head{display:block}.admin-reviews-head button{margin-bottom:16px}}

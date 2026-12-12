@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "preview": "next start",
-    "test:commerce": "node scripts/test-commerce.mjs"
+    "test:commerce": "node scripts/test-commerce.mjs",
+    "test:reviews": "node scripts/test-reviews.mjs"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",
