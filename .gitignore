@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.next/
+.next-dev/
+.next-stale-*/
+.store-data/
+.env.local
+.DS_Store
+*.log
+review/
+references/
+.agents/

@@ -1,0 +1,49 @@
+{
+  "name": "interactive-clothing-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "next start",
+    "test:commerce": "node scripts/test-commerce.mjs"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0",
+    "@paper-design/shaders-react": "^0.0.21",
+    "@playwright/test": "^1.65.2",
+    "@react-three/fiber": "^9.0.0",
+    "@shadergradient/react": "^2.0.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "camera-controls": "^3.0.0",
+    "eslint": "^10.16.0",
+    "framer-motion": "^15.0.1",
+    "html2canvas": "^1.4.1",
+    "lenis": "^1.3.30",
+    "lighthouse": "^13.7.0",
+    "lucide-react": "^1.88.0",
+    "next": "^15.5.29",
+    "prettier": "^3.10.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.180.0",
+    "three-stdlib": "^2.0.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.180.0",
+    "typescript": "^5.0.0",
+    "vite": "^7.0.0"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
+  }
+}

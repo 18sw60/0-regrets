@@ -1,0 +1,6 @@
+import {chromium} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+const kind=['shipped','delivered'].includes(process.argv[2])?process.argv[2]:'confirmation';
+const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+try{const page=await browser.newPage();await page.route('http://127.0.0.1:3017/**',async route=>{const path=new URL(route.request().url()).pathname;try{if(!/^\/(brand|images\/gallery)\/[a-zA-Z0-9./_-]+$/.test(path)||path.includes('..'))throw Error();await route.fulfill({body:readFileSync(join(process.cwd(),'public',path)),contentType:path.endsWith('.png')?'image/png':'image/jpeg'})}catch{await route.abort()}});for(const width of [360,390,600,900]){await page.setViewportSize({width,height:900});await page.setContent(readFileSync(`review/order-${kind}-preview.html`,'utf8'));await page.waitForLoadState('networkidle');const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);if(overflow)throw Error('Email overflow at '+width);if(width===390||width===900)await page.screenshot({path:resolve('review/order-'+kind+'-'+width+'.png'),fullPage:true});console.log(width,'no overflow')}}finally{await browser.close()}

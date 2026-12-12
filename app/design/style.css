@@ -1,0 +1,200 @@
+@import "tailwindcss" source(none);
+@source "./design";
+:root {
+  --bg: #f5f2ec;
+  --surface: #fff;
+  --ink: #141414;
+  --line: #e2ddd3;
+  --muted: #6b6760;
+  --accent: #e8743b;
+  --dark: #111;
+  --gap: 24px;
+  --space: 128px;
+  --radius: 2px;
+  --speed: 240ms;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.55;
+}
+main {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 5%;
+}
+header,
+.row,
+a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid var(--line);
+}
+header img {
+  mix-blend-mode: multiply;
+}
+b {
+  letter-spacing: 0.24em;
+}
+header small {
+  margin-left: auto;
+}
+small {
+  font-weight: 600; line-height: 1.6;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+article,
+.pair {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  align-items: center;
+  gap: var(--gap);
+}
+article {
+  padding: 36px 0;
+}
+h1,
+h2 {
+  font: 400 clamp(72px, 8vw, 120px)/1.03 var(--display);
+  letter-spacing: -0.06em;
+  margin: 36px 0;
+}
+h2 {
+  font-size: clamp(38px, 4vw, 64px);
+}
+p {
+  margin: 16px 0;
+}
+figure {
+  position: relative;
+  aspect-ratio: 4/5;
+}
+figure img {
+  object-fit: cover;
+}
+figure small,
+figure button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: white;
+  padding: 6px 12px;
+}
+figure button {
+  left: auto;
+  right: 16px;
+  border: none;
+}
+section {
+  border-top: 1px solid var(--line);
+  padding: 36px 0 var(--space);
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 24px;
+  font-size: 13px;
+}
+.palette > div > div {
+  height: 90px;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+button,
+input {
+  border: 1px solid;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+}
+button {
+  cursor: pointer;
+  background: linear-gradient(var(--ink), var(--ink)) bottom/100% 0 no-repeat;
+  transition: all var(--speed);
+}
+button:hover:not(:disabled),
+button[aria-pressed="true"],
+.solid {
+  background-size: 100% 100%;
+  color: white;
+  border-color: var(--ink);
+}
+button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: default;
+}
+.row {
+  margin: 24px 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+a {
+  width: fit-content;
+  border-bottom: 1px solid;
+}
+svg {
+  stroke-width: 1.5;
+  transition: transform var(--speed);
+}
+a:hover svg {
+  transform: translateX(6px);
+}
+label,
+input {
+  display: block;
+}
+label {
+  margin-top: 40px;
+}
+input {
+  width: min(100%, 390px);
+  margin-top: 8px;
+}
+span {
+  display: none;
+  color: #932c12;
+}
+input:invalid + span {
+  display: block;
+}
+@media (max-width: 700px) {
+  :root {
+    --gap: 16px;
+    --space: 72px;
+  }
+  article,
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 15vw;
+    margin: 22px 0;
+  }
+  header small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  b {
+    font-size: 12px;
+  }
+  header {
+    height: 70px;
+  }
+  .palette {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 18px;
+  }
+  button {
+    padding: 11px 14px;
+  }
+}
