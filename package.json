@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "start": "NODE_ENV=production node server.js",
     "preview": "next start",
     "test:commerce": "node scripts/test-commerce.mjs",
     "test:reviews": "node scripts/test-reviews.mjs"

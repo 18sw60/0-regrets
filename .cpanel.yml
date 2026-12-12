@@ -1,0 +1,4 @@
+---
+deployment:
+  tasks:
+    - /bin/bash -lc 'cd "$HOME/0-regrets" && npm ci && npm run build'
