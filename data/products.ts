@@ -26,7 +26,7 @@ const baseProducts: Product[] = [
   {
     slug: "cocoa-tee", name: "Angel Tee", category: "Tees", color: "Cocoa", price: 1499,
     description: "An easy oversized tee in cocoa with a small front graphic and a bold illustrated print on the back.",
-    gallery: shots([[6241,"Front"],[6240,"Full fit"],[6242,"Back graphic"]]),
+    gallery: shots([[7209,"Back graphic — full fit"],[7210,"Front — full fit"],[6241,"Front"],[6240,"Full fit"],[6242,"Back graphic"]]),
   },
   {
     slug: "core-sand", name: "Core Hoodie", category: "Hoodies", color: "Sand", price: 2299,
