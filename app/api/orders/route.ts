@@ -12,7 +12,7 @@ export async function POST(request:NextRequest){
  if(!body||!Array.isArray(body.lines))return NextResponse.json({error:"Invalid cart"},{status:400});
  const key=request.headers.get("idempotency-key");
  if(!key)return NextResponse.json({error:"Checkout request key is required"},{status:400});
- try { const result=createOrder(body.lines,body.customer,body.payment,key,body.discountCode); after(()=>sendPlacedOrderEmails(result.id)); return NextResponse.json(result,{status:201,headers:{"Cache-Control":"no-store"}}); }
+ try { const result=await createOrder(body.lines,body.customer,body.payment,key,body.discountCode); after(()=>sendPlacedOrderEmails(result.id)); return NextResponse.json(result,{status:201,headers:{"Cache-Control":"no-store"}}); }
  catch(error){
  const message=error instanceof Error?error.message:"";
  if(/SQLITE|database|constraint|SQL|ENOENT/i.test(message))return NextResponse.json({error:"Checkout is temporarily unavailable. Please retry with the same cart."},{status:503});

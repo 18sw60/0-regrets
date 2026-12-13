@@ -6,13 +6,9 @@ import type {Product} from "../../../data/products";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
-export function generateStaticParams() {
-  return catalogProducts().map(({ slug }) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const item:Product|undefined = catalogProducts().find((p) => p.slug === slug&&p.status==="active");
+  const item:Product|undefined = (await catalogProducts()).find((p) => p.slug === slug&&p.status==="active");
   if (!item) return { title: "Product" };
   return { title: item.seoTitle||`${item.name} in ${item.color} | ${item.category} in Pakistan`,
     description: item.seoDescription||`${item.description} Shop ${item.name} in ${item.color} for Rs. ${item.price.toLocaleString("en-PK")} at 0 Regrets Pakistan.`,
@@ -23,9 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const item:Product|undefined = catalogProducts().find((p) => p.slug === slug&&p.status==="active");
+  const products=await catalogProducts();
+  const item:Product|undefined = products.find((p) => p.slug === slug&&p.status==="active");
   if (!item) notFound();
-  const index = catalogProducts().findIndex(p=>p.slug===slug);
+  const index = products.findIndex(p=>p.slug===slug);
   const base = seoSite().origin;
   const schema = { "@context": "https://schema.org", "@type": "Product", name: `${item.name} – ${item.color}`, description: item.description, color:item.color,
     additionalProperty:Object.entries(item.attributes||{}).filter(([key])=>key==="gsm"||key==="fit").map(([key,value])=>({"@type":"PropertyValue",name:key==="gsm"?"Fabric weight":"Fit",value})),

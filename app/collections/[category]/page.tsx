@@ -14,14 +14,13 @@ const groups = {
   tees: { category: "Tees", title: "Graphic T-Shirts in Pakistan", intro: "Shop oversized graphic tees in Pakistan, with front, back and on-body views for every design." }
 } as const;
 type Group = keyof typeof groups;
-export function generateStaticParams() { return Object.keys(groups).map(category => ({ category })); }
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params; if(category==="sweatpants") permanentRedirect("/collections/trousers"); const group = groups[category as Group];
   return group ? { title: group.title, description: group.intro, alternates: { canonical: `/collections/${category}` }, openGraph: { title: group.title, description: group.intro } } : {};
 }
 export default async function Collection({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params; if(category==="sweatpants") permanentRedirect("/collections/trousers"); const group = groups[category as Group]; if (!group) notFound();
-  const matches = catalogProducts().filter(p => p.category === group.category&&p.status==="active");
+  const matches = (await catalogProducts()).filter(p => p.category === group.category&&p.status==="active");
   return <main className="collection">
     <header><Link href="/" className="collection-brand" aria-label="0 Regrets home"><Image src="/brand/inverse.png" alt="" width={44} height={40}/><span>0 REGRETS</span></Link><nav aria-label="Collections"><Link href="/collections/hoodies">Hoodies</Link><Link href="/collections/jackets">Jackets</Link><Link href="/collections/trousers">Trousers</Link><Link href="/collections/tees">T-shirts</Link></nav></header>
     <div className="collection-intro"><p><Link href="/">Home</Link> / {group.category}</p><h1>{group.title}</h1><p>{group.intro}</p><span>{matches.length} pieces</span></div>

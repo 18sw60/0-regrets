@@ -5,8 +5,8 @@ import "../return-exchange-policy/style.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shipping and payment", alternates: { canonical: "/policies" } };
 
-export default function Policies() {
-  const shipping = shippingSettings();
+export default async function Policies() {
+  const shipping = await shippingSettings();
   return <main className="returns-page"><div className="returns-inner">
     <p className="returns-eyebrow">0 REGRETS / CUSTOMER CARE</p>
     <h1>Shipping and payment</h1>

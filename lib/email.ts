@@ -1,7 +1,7 @@
 import {brandedOrderEmail} from './email-template';
 import {emailQueue,pendingEmails,updateEmail} from './orders';
 function escapeHtml(value:unknown){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))}
-export function outbox(){return emailQueue()}
+export async function outbox(){return emailQueue()}
 export function renderOrderEmail(message:{template:string;order_id:string;payload:string}){
  const payload=JSON.parse(message.payload),admin=message.template==='admin_new_order';
  if(!admin&&['order_confirmation','order_received','order_shipped','order_delivered'].includes(message.template))return brandedOrderEmail(message.order_id,payload,message.template==='order_confirmation',message.template==='order_shipped',message.template==='order_delivered');
@@ -19,13 +19,13 @@ export function renderOrderEmail(message:{template:string;order_id:string;payloa
 export async function dispatchOrderEmails(limit=20,filter:{orderId?:string;template?:string}={}){
  const apiKey=process.env.EMAIL_API_KEY,from=process.env.EMAIL_FROM;
  if(!apiKey||!from)throw Error('Email is not configured. Set EMAIL_API_KEY and EMAIL_FROM on the server.');
- const batch=pendingEmails(limit,filter);let sent=0,failed=0;
+ const batch=await pendingEmails(limit,filter);let sent=0,failed=0;
  for(const message of batch){try{
   const content=renderOrderEmail(message);
   const response=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(15000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','Idempotency-Key':message.id},body:JSON.stringify({from,to:[message.to_email],...content})});
   if(!response.ok)throw Error(`Email provider returned ${response.status}`);
-  updateEmail(message.id,'sent');sent++;
- }catch(error){updateEmail(message.id,'failed',error instanceof Error?error.message:'Email delivery failed');failed++}}
+  await updateEmail(message.id,'sent');sent++;
+ }catch(error){await updateEmail(message.id,'failed',error instanceof Error?error.message:'Email delivery failed');failed++}}
  return {checked:batch.length,sent,failed};
 }
 // Scope each attempt to one order and event; never drain historical customer mail.

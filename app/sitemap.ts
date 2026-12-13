@@ -5,7 +5,7 @@ import { seoSite } from "../lib/seo-url";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { origin } = seoSite();
   const staticPaths = [
     "/",
@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = staticPaths.map(path => ({
     url: new URL(path, origin).toString(),
   }));
-  const products: MetadataRoute.Sitemap = catalogProducts()
+  const products: MetadataRoute.Sitemap = (await catalogProducts())
     .filter(product => product.status === "active")
     .map(product => ({
       url: new URL(`/products/${product.slug}`, origin).toString(),
