@@ -1,4 +1,4 @@
 ---
 deployment:
   tasks:
-    - /bin/bash -lc 'cd "$HOME/0-regrets" && npm ci && npm run build'
+    - /bin/bash -lc 'set -e; REPO="$HOME/0-regrets-repo"; APP="$HOME/0-regrets-app"; cp "$REPO/package.json" "$REPO/package-lock.json" "$APP/"; cp -r "$REPO/app" "$REPO/components" "$REPO/data" "$REPO/lib" "$REPO/public" "$REPO/scripts" "$APP/"; cp "$REPO/next.config.mjs" "$REPO/next-env.d.ts" "$REPO/postcss.config.mjs" "$REPO/tsconfig.json" "$REPO/server.js" "$APP/"; source "$HOME/nodevenv/0-regrets-app/22/bin/activate"; cd "$APP"; npm ci; npm run build'
