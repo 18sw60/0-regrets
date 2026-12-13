@@ -1,27 +1,59 @@
-import { getConnectionString } from "@netlify/database";
-import { Pool, type PoolClient, type QueryResult } from "pg";
+import { Client, type QueryResult } from "pg";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { products } from "../data/products";
 
 type QueryValue = string | number | boolean | null | undefined;
 type QueryRow = Record<string, unknown>;
-type TransactionContext = PoolClient;
+type TransactionContext = Client;
 
 const transactionContext = new AsyncLocalStorage<TransactionContext>();
-let pool: Pool | undefined;
+let connectionStringPromise: Promise<string> | undefined;
 let ready: Promise<void> | undefined;
 
-function getPool() {
-  if (!pool) {
-    const connectionString = process.env.NETLIFY_DB_URL
-      ? getConnectionString()
-      : process.env.DATABASE_URL;
-    if (!connectionString) {
-      throw new Error("Netlify Postgres is not configured. Run this app with `netlify dev` locally or deploy it to the connected Netlify site.");
-    }
-    pool = new Pool({ connectionString, max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000 });
+async function getConnectionString() {
+  if (!connectionStringPromise) {
+    connectionStringPromise = (async () => {
+      // Cloudflare exposes Hyperdrive through runtime bindings. Prefer it in
+      // Workers so database sockets are managed by Hyperdrive per request.
+      try {
+        const cloudflare = await import("cloudflare:workers");
+        const hyperdrive = (cloudflare.env as unknown as {
+          HYPERDRIVE?: { connectionString?: string };
+        }).HYPERDRIVE;
+        if (hyperdrive?.connectionString) return hyperdrive.connectionString;
+      } catch {
+        // The special Cloudflare module is unavailable in ordinary Node.js.
+      }
+
+      if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+      if (process.env.NETLIFY_DB_URL) {
+        const { getConnectionString: getNetlifyConnectionString } = await import("@netlify/database");
+        return getNetlifyConnectionString();
+      }
+      throw new Error("Set DATABASE_URL or bind a Cloudflare Hyperdrive database.");
+    })().catch((error) => {
+      connectionStringPromise = undefined;
+      throw error;
+    });
   }
-  return pool;
+  return connectionStringPromise;
+}
+
+async function createClient() {
+  const client = new Client({ connectionString: await getConnectionString() });
+  await client.connect();
+  return client;
+}
+
+async function withClient<T>(callback: (client: Client) => Promise<T>): Promise<T> {
+  const transaction = transactionContext.getStore();
+  if (transaction) return callback(transaction);
+  const client = await createClient();
+  try {
+    return await callback(client);
+  } finally {
+    await client.end();
+  }
 }
 
 function postgresSql(source: string) {
@@ -42,8 +74,7 @@ function postgresSql(source: string) {
 async function ensureStoreReady() {
   if (!ready) {
     ready = (async () => {
-      const db = getPool();
-      const client = await db.connect();
+      const client = await createClient();
       try {
         await client.query("BEGIN");
         const now = new Date().toISOString();
@@ -69,7 +100,7 @@ async function ensureStoreReady() {
         await client.query("ROLLBACK");
         throw error;
       } finally {
-        client.release();
+        await client.end();
       }
     })().catch((error) => {
       ready = undefined;
@@ -82,8 +113,7 @@ async function ensureStoreReady() {
 export class StoreDatabase {
   async query<Row extends QueryRow = QueryRow>(sql: string, values: QueryValue[] = []): Promise<QueryResult<Row>> {
     await ensureStoreReady();
-    const client = transactionContext.getStore();
-    return (client ?? getPool()).query(postgresSql(sql), values) as Promise<QueryResult<Row>>;
+    return withClient((client) => client.query(postgresSql(sql), values) as Promise<QueryResult<Row>>);
   }
 
   prepare(sql: string) {
@@ -105,13 +135,13 @@ export class StoreDatabase {
 
   async exec(sql: string) {
     await ensureStoreReady();
-    const client = transactionContext.getStore();
-    await (client ?? getPool()).query(sql);
+    await withClient((client) => client.query(sql).then(() => undefined));
   }
 
   async transaction<T>(callback: () => Promise<T>): Promise<T> {
     if (transactionContext.getStore()) return callback();
-    const client = await getPool().connect();
+    await ensureStoreReady();
+    const client = await createClient();
     try {
       await client.query("BEGIN");
       const result = await transactionContext.run(client, callback);
@@ -121,7 +151,7 @@ export class StoreDatabase {
       await client.query("ROLLBACK");
       throw error;
     } finally {
-      client.release();
+      await client.end();
     }
   }
 }

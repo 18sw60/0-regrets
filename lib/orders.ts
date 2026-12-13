@@ -2,8 +2,7 @@ import {isProductSize} from "./product-sizes";
 import {issueOrderAccess} from "./order-access";
 import {validatedAttributes} from "./product-fields";
 import {discountAmount} from "./discounts";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { galleryImageIds } from "../data/gallery-image-ids";
 import type { Product } from "../data/products";
 import { storeDatabase } from "./database";
 const database = storeDatabase;
@@ -19,7 +18,7 @@ export async function saveCatalogProduct(value:unknown,slug:string|undefined,act
  if(typeof input.color!=="string"||input.color.trim().length<2||input.color.length>50)throw Error("Enter a product color");
  if(typeof input.description!=="string"||input.description.trim().length<10||input.description.length>5000)throw Error("Description must be 10–5000 characters");
  if(!Number.isSafeInteger(input.price)||Number(input.price)<1||Number(input.price)>100000000)throw Error("Enter a valid price in PKR");
- if(!Array.isArray(input.gallery)||input.gallery.length<1||input.gallery.length>40||input.gallery.some(g=>!Number.isSafeInteger(g.id)||g.id<1||typeof g.label!=="string"||!existsSync(join(process.cwd(),"public","images","gallery",`${g.id}.jpg`))))throw Error("Add valid existing gallery image IDs from the available image folder");
+ if(!Array.isArray(input.gallery)||input.gallery.length<1||input.gallery.length>40||input.gallery.some(g=>!Number.isSafeInteger(g.id)||g.id<1||typeof g.label!=="string"||!galleryImageIds.has(g.id)))throw Error("Add valid existing gallery image IDs from the available image folder");
  const status=(input.status||"draft") as CatalogProduct["status"];if(!["active","draft","archived"].includes(status))throw Error("Invalid product status");
  const original=await database().prepare("SELECT product_data FROM catalog_products WHERE slug=?").get(targetSlug) as {product_data:string}|undefined;
  const priorFields=original?JSON.parse(original.product_data):{};

@@ -1,0 +1,5 @@
+# Copy to .dev.vars, then replace only the values you have. Never commit .dev.vars.
+# Use Neon pooled connection for the Worker and Neon direct connection for schema setup.
+DATABASE_URL="postgresql://USER:PASSWORD@HOST-pooler.neon.tech/DB?sslmode=require"
+DATABASE_DIRECT_URL="postgresql://USER:PASSWORD@HOST.neon.tech/DB?sslmode=require"
+SITE_URL="http://localhost:4173"

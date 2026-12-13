@@ -11,3 +11,11 @@ dist/
 review/
 references/
 .agents/
+
+# Local Netlify folder
+.netlify
+.vinext/
+.cloudflare/
+.dev.vars*
+!.dev.vars.example
+.cloudflare-secrets
