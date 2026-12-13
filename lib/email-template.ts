@@ -4,7 +4,9 @@ type Item={name:string;slug?:string;color?:string;size:string;quantity:number;pr
 export type EmailOrder={customer:{name:string;address:string;city:string;postalCode?:string};items:Item[];subtotal?:number;shipping?:number;discount?:number;total:number;payment:string;accessToken?:string;trackingNumber?:string;shippingMethod?:string;paymentStatus?:string};
 const esc=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const money=(v:number)=>`Rs. ${Number(v).toLocaleString('en-PK')}`;
-function assetOrigin(){return process.env.URL||process.env.DEPLOY_PRIME_URL||publicStoreUrl()}
+// Email clients fetch these assets outside the request context. Always point
+// them at the canonical storefront rather than deployment-specific URLs.
+function assetOrigin(){return publicStoreUrl()}
 export function emailAssetUrl(path:string){return new URL(path,`${assetOrigin()}/`).toString()}
 export function emailProductImageUrl(item:Item){const id=(item.slug?products.find(product=>product.slug===item.slug)?.gallery[0]?.id:undefined)??item.imageId;return Number.isSafeInteger(id)?emailAssetUrl(`/images/gallery/${id}.jpg`):null}
 export function brandedOrderEmail(orderId:string,p:EmailOrder,confirmed:boolean,shipped=false,delivered=false){
