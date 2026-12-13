@@ -4,3 +4,16 @@
 .checkout-brand img{mix-blend-mode:screen}
 
 .checkout header .checkout-brand{mix-blend-mode:screen}
+
+/* Keep checkout columns and their contents inside narrow viewports. */
+.checkout{width:100%;max-width:100%;overflow-x:clip}
+.checkout-grid{width:100%;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.checkout-grid>*,.checkout form,.checkout aside,.checkout section,.checkout-fields,.checkout label{min-width:0;max-width:100%}
+.checkout input{min-width:0;max-width:100%}
+.checkout-choice{flex-wrap:wrap;overflow-wrap:anywhere}
+.checkout-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.checkout-item strong,.checkout-row strong{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.checkout-row{min-width:0;gap:12px;align-items:baseline}
+.checkout form>p{overflow-wrap:anywhere}
+@media(max-width:900px){.checkout-grid{display:flex;flex-direction:column-reverse}.checkout aside{padding:22px clamp(16px,5vw,32px);border:0;min-height:0}.checkout form{padding:28px clamp(16px,5vw,32px) 60px}}
+@media(max-width:420px){.checkout header{gap:10px;padding-inline:14px}.checkout header .checkout-brand{font-size:12px;gap:6px}.checkout-brand img{width:32px;height:32px}.checkout header>span{font-size:12px;white-space:normal;text-align:right}.checkout-fields{grid-template-columns:minmax(0,1fr);gap:0}.checkout-item{align-items:flex-start;gap:9px}.checkout-item img{width:54px;height:64px}.checkout-item strong{font-size:13px}.checkout-row{gap:8px}.checkout-total{font-size:17px}}
