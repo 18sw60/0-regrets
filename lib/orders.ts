@@ -97,6 +97,29 @@ export async function searchOrders(input:{q?:string;status?:string;payment?:stri
 export async function searchCustomers(input:{q?:string;page?:number;limit?:number}={}){const db=database(),page=Math.max(1,Math.floor(input.page||1)),limit=Math.min(100,Math.max(1,Math.floor(input.limit||25))),q=(input.q||"").trim(),where=q?" WHERE name LIKE ? OR email LIKE ? OR phone LIKE ?":"",pattern=`%${q}%`,args=q?[pattern,pattern,pattern]:[];const total=Number((await db.prepare("SELECT COUNT(*) count FROM customers"+where).get(...args) as {count:number}).count),rows=await db.prepare("SELECT id,email,name,phone,created_at,updated_at,orders_count,total_spent,marketing_consent,marketing_consent_at,tags,notes FROM customers"+where+" ORDER BY updated_at DESC LIMIT ? OFFSET ?").all(...args,limit,(page-1)*limit);return {rows,total,page,limit,pages:Math.ceil(total/limit)}}
 export async function orderEvents(id:string){return database().prepare("SELECT * FROM order_events WHERE order_id=? ORDER BY created_at DESC").all(id)}
 export async function orderById(id:string){return database().prepare("SELECT * FROM orders WHERE id=?").get(id)}
+export async function deleteOrder(id:string,actorId:string){
+ const db=database();
+ await db.transaction(async()=>{
+  const order=await db.prepare("SELECT id,status,payment_status,fulfillment_status,customer_id,items,total FROM orders WHERE id=? FOR UPDATE").get(id) as {id:string;status:string;payment_status:string;fulfillment_status:string;customer_id:string|null;items:string;total:number}|undefined;
+  if(!order)throw Error("Order not found");
+  if(["paid","partially_refunded","refunded"].includes(order.payment_status)||["fulfilled","shipped","delivered","returned"].includes(order.fulfillment_status))throw Error("Paid or fulfilled orders cannot be deleted");
+  if(await db.prepare("SELECT 1 FROM manual_refunds WHERE order_id=?").get(id)||await db.prepare("SELECT 1 FROM return_cases WHERE order_id=?").get(id))throw Error("Orders with refunds or returns cannot be deleted");
+  if(order.status!=="cancelled")for(const item of JSON.parse(order.items) as {slug:string;size:string;quantity:number}[]){
+   await db.prepare("UPDATE inventory SET stock=stock+? WHERE slug=? AND size=?").run(item.quantity,item.slug,item.size);
+  }
+  await db.prepare("DELETE FROM email_outbox WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM order_access WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM discount_redemptions WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM order_events WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM order_idempotency WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM admin_drafts WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM inventory_movements WHERE order_id=?").run(id);
+  await db.prepare("DELETE FROM notifications WHERE entity_type='order' AND entity_id=?").run(id);
+  await db.prepare("DELETE FROM orders WHERE id=?").run(id);
+  if(order.customer_id)await db.prepare("UPDATE customers SET orders_count=GREATEST(0,orders_count-1),total_spent=GREATEST(0,total_spent-?),updated_at=? WHERE id=?").run(order.total,new Date().toISOString(),order.customer_id);
+  await db.prepare("INSERT INTO audit_log(id,admin_id,event,entity_type,entity_id,details,created_at) VALUES(?,?,?,?,?,?,?)").run(crypto.randomUUID(),actorId,"order.deleted","order",id,JSON.stringify({status:order.status,total:order.total}),new Date().toISOString());
+ });
+}
 export async function addOrderNote(id:string,note:string,actorId:string){const text=note.trim();if(!text||text.length>2000)throw Error("Notes must be 1–2000 characters");const db=database();if(!await db.prepare("SELECT 1 FROM orders WHERE id=?").get(id))throw Error("Order not found");await db.prepare("INSERT INTO order_events(id,order_id,actor_id,event,details,created_at) VALUES(?,?,?,?,?,?)").run(crypto.randomUUID(),id,actorId,"internal_note",JSON.stringify({note:text}),new Date().toISOString())}
 export async function updateTracking(id:string,tracking:string,shippingMethod:string,actorId:string){
  if(typeof tracking!=="string"||typeof shippingMethod!=="string"||tracking.trim().length>120||shippingMethod.trim().length>120||/[\x00-\x1F\x7F]/.test(tracking+shippingMethod))throw Error("Tracking ID and courier must be single-line text up to 120 characters");
