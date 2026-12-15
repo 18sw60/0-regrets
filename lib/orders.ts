@@ -125,13 +125,23 @@ export async function updateTracking(id:string,tracking:string,shippingMethod:st
  if(typeof tracking!=="string"||typeof shippingMethod!=="string"||tracking.trim().length>120||shippingMethod.trim().length>120||/[\x00-\x1F\x7F]/.test(tracking+shippingMethod))throw Error("Tracking ID and courier must be single-line text up to 120 characters");
  const value=tracking.trim(),method=shippingMethod.trim()||"Unspecified",db=database();
  await db.transaction(async()=>{
- const prev=await db.prepare("SELECT tracking_number,shipping_method FROM orders WHERE id=? FOR UPDATE").get(id) as {tracking_number:string;shipping_method:string}|undefined;
+ const prev=await db.prepare("SELECT * FROM orders WHERE id=? FOR UPDATE").get(id) as {status:string;fulfillment_status:string;customer:string;items:string;subtotal:number;shipping:number;discount_amount:number;total:number;payment:string;payment_status:string;tracking_number:string;shipping_method:string}|undefined;
  if(!prev)throw Error("Order not found");
+ if(value&&prev.status==="cancelled")throw Error("A cancelled order cannot be shipped");
  if(prev.tracking_number===value&&prev.shipping_method===method)return;
  await db.prepare("UPDATE orders SET tracking_number=?,shipping_method=? WHERE id=?").run(value,method,id);
  const now=new Date().toISOString(),details=JSON.stringify({from:prev.tracking_number,to:value,shippingMethod:method,previousShippingMethod:prev.shipping_method});
  await db.prepare("INSERT INTO order_events(id,order_id,actor_id,event,details,created_at) VALUES(?,?,?,?,?,?)").run(crypto.randomUUID(),id,actorId,"tracking_updated",details,now);
  await db.prepare("INSERT INTO audit_log(id,admin_id,event,entity_type,entity_id,details,created_at) VALUES(?,?,?,?,?,?,?)").run(crypto.randomUUID(),actorId,"order.tracking_updated","order",id,details,now);
+ if(value&&value!==prev.tracking_number&&prev.fulfillment_status!=="delivered"&&prev.fulfillment_status!=="returned"){
+  if(prev.fulfillment_status!=="shipped"){
+   await db.prepare("UPDATE orders SET fulfillment_status='shipped' WHERE id=?").run(id);
+   await db.prepare("INSERT INTO order_events(id,order_id,actor_id,event,details,created_at) VALUES(?,?,?,?,?,?)").run(crypto.randomUUID(),id,actorId,"fulfillment_status_changed",JSON.stringify({from:prev.fulfillment_status,to:"shipped"}),now);
+  }
+  const customer=JSON.parse(prev.customer) as Customer;
+  const payload={accessToken:await issueOrderAccess(db,id),customer,items:JSON.parse(prev.items),subtotal:prev.subtotal,shipping:prev.shipping,discount:prev.discount_amount,total:prev.total,payment:prev.payment,paymentStatus:prev.payment_status,trackingNumber:value,shippingMethod:method};
+  await db.prepare("INSERT INTO email_outbox(id,order_id,to_email,template,payload,created_at) VALUES(?,?,?,?,?,?)").run(crypto.randomUUID(),id,customer.email,"order_shipped",JSON.stringify(payload),now);
+ }
  });
 }
 
