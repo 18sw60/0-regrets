@@ -1,9 +1,10 @@
 import {productCopy} from "./product-copy";
+import tracksuitProducts from "./tracksuit-products.json";
 export type GalleryPhoto = { id: number; label: string };
 export type Product = {
   slug: string;
   name: string;
-  category: "Hoodies" | "Tees" | "Trousers" | "Jackets";
+  category: "Hoodies" | "Tees" | "Trousers" | "Jackets" | "Tracksuits";
   color: string;
   price: number;
   description: string;
@@ -65,6 +66,7 @@ const baseProducts: Product[] = [
   },
   {slug:"ferrari-racing-jacket-white",name:"Ferrari Racing Jacket",category:"Jackets",color:"White / Red",price:7999,description:"White and red Ferrari racing jacket with a zip front, stand collar, contrast piping, sponsor patches and an embroidered back graphic.",gallery:shots([[7100,"Back on model"],[7106,"Front on hanger"],[7107,"Front on model"],[7101,"Three-quarter front"],[7104,"Side detail"],[7102,"Seated fit"],[7111,"Back on hanger"]])},
   {slug:"ferrari-racing-jacket-black",name:"Ferrari Racing Jacket",category:"Jackets",color:"Black / Red",price:7999,description:"Black and red Ferrari racing jacket with a zip front, stand collar, contrast piping, sponsor patches and an embroidered back graphic.",gallery:shots([[7103,"Seated fit"],[7109,"Front on hanger"],[7105,"Front on model"],[7110,"Three-quarter fit"],[7108,"Back on model"]])},
+  ...(tracksuitProducts as Product[]),
 ];
 
 export const products: Product[] = baseProducts.map(product => {

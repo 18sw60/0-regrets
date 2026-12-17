@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => ({
       ADMIN_BOOTSTRAP_TOKEN: bindings.secret(),
       SITE_URL: bindings.secret(),
       EMAIL_FROM: bindings.text("0 Regrets <orders@0-regrets.com>"),
+      EMAIL_API_KEY: bindings.secret(),
+      EMAIL_WORKER_SECRET: bindings.secret(),
       // Keep private inbox addresses in Cloudflare Secrets, not this public repo.
       ORDER_NOTIFICATION_EMAILS: bindings.secret(),
     },

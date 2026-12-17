@@ -14,7 +14,7 @@ export async function saveCatalogProduct(value:unknown,slug:string|undefined,act
  const input=value as Partial<Product>&{sku?:string;status?:string};const targetSlug=(slug||input.slug||"").trim().toLowerCase();
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(targetSlug))throw Error("Use a URL-friendly product slug");
  if(typeof input.name!=="string"||input.name.trim().length<2||input.name.length>120)throw Error("Product title must be 2–120 characters");
- if(!["Hoodies","Tees","Trousers","Jackets"].includes(input.category||""))throw Error("Choose a valid product category");
+ if(!["Hoodies","Tees","Trousers","Jackets","Tracksuits"].includes(input.category||""))throw Error("Choose a valid product category");
  if(typeof input.color!=="string"||input.color.trim().length<2||input.color.length>50)throw Error("Enter a product color");
  if(typeof input.description!=="string"||input.description.trim().length<10||input.description.length>5000)throw Error("Description must be 10–5000 characters");
  if(!Number.isSafeInteger(input.price)||Number(input.price)<1||Number(input.price)>100000000)throw Error("Enter a valid price in PKR");

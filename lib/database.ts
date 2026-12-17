@@ -10,7 +10,11 @@ async function getConnectionString() {
       // Cloudflare exposes Hyperdrive through runtime bindings. Prefer it in
       // Workers so database sockets are managed by Hyperdrive per request.
       try {
-        const cloudflare = await import("cloudflare:workers");
+        // Keep the Cloudflare-only module out of Next's webpack resolution.
+        // Workers can resolve this specifier at runtime; ordinary Node falls
+        // through to DATABASE_URL after the import rejects.
+        const cloudflareModule = "cloudflare:workers";
+        const cloudflare = await import(/* webpackIgnore: true */ cloudflareModule);
         const hyperdrive = (cloudflare.env as unknown as {
           HYPERDRIVE?: { connectionString?: string };
         }).HYPERDRIVE;

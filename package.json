@@ -15,7 +15,8 @@
     "deploy:vinext": "vinext-cloudflare deploy",
     "prebuild": "node scripts/generate-gallery-manifest.mjs",
     "prebuild:vinext": "node scripts/generate-gallery-manifest.mjs",
-    "db:init": "node --env-file=.dev.vars scripts/init-neon.mjs"
+    "db:init": "node --env-file=.dev.vars scripts/init-neon.mjs",
+    "db:add-tracksuits": "node --env-file=.dev.vars scripts/add-core-tracksuits.mjs"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",

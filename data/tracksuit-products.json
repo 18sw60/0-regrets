@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "core-tracksuit-black",
+    "name": "Core Tracksuit",
+    "category": "Tracksuits",
+    "color": "Black",
+    "price": 4199,
+    "description": "The black Core Tracksuit is a matching co-ord with one Core Hoodie and one pair of Core Trousers for Rs. 4,199. Both pieces use 350 GSM fabric and a relaxed fit. Select one size for the hoodie and trousers. See the full outfit in the model photos.",
+    "seoTitle": "Core Black Tracksuit in Pakistan",
+    "seoDescription": "Shop the black Core Tracksuit in Pakistan: a matching 350 GSM hoodie and relaxed trousers co-ord for Rs. 4,199. Sizes S–XL. Cash on delivery.",
+    "attributes": {
+      "gsm": "350 GSM",
+      "fit": "Relaxed fit; one selected size for both pieces",
+      "includes": "One Core Hoodie and one pair of Core Trousers"
+    },
+    "gallery": [
+      { "id": 6250, "label": "Black tracksuit on male model — full outfit" },
+      { "id": 6255, "label": "Black tracksuit on male model — seated outfit" },
+      { "id": 6251, "label": "Black tracksuit on male model — front detail" },
+      { "id": 6252, "label": "Black tracksuit on male model — fit detail" },
+      { "id": 6256, "label": "Black tracksuit on male model — garment detail" },
+      { "id": 6225, "label": "Black tracksuit on female model — outfit" },
+      { "id": 6222, "label": "Black tracksuit on female model — front view" },
+      { "id": 6223, "label": "Black tracksuit on female model — side view" },
+      { "id": 6224, "label": "Black tracksuit on female model — fit detail" }
+    ]
+  },
+  {
+    "slug": "core-tracksuit-sand",
+    "name": "Core Tracksuit",
+    "category": "Tracksuits",
+    "color": "Sand",
+    "price": 4199,
+    "description": "The sand Core Tracksuit is a matching co-ord with one Core Hoodie and one pair of Core Trousers for Rs. 4,199. Both pieces use 350 GSM fabric and a relaxed fit. Select one size for the hoodie and trousers. See the full outfit in the model photos.",
+    "seoTitle": "Core Sand Tracksuit in Pakistan",
+    "seoDescription": "Shop the sand Core Tracksuit in Pakistan: a matching 350 GSM hoodie and relaxed trousers co-ord for Rs. 4,199. Sizes S–XL. Cash on delivery.",
+    "attributes": {
+      "gsm": "350 GSM",
+      "fit": "Relaxed fit; one selected size for both pieces",
+      "includes": "One Core Hoodie and one pair of Core Trousers"
+    },
+    "gallery": [
+      { "id": 6280, "label": "Sand hoodie on male model — back graphic" },
+      { "id": 6281, "label": "Sand hoodie on male model — front detail" },
+      { "id": 6279, "label": "Sand tracksuit on female model — back view" },
+      { "id": 6200, "label": "Sand tracksuit on female model — full outfit" },
+      { "id": 6201, "label": "Sand tracksuit on female model — front view" },
+      { "id": 6202, "label": "Sand tracksuit on female model — garment detail" }
+    ]
+  }
+]

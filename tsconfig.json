@@ -27,8 +27,7 @@
     ".next/types/**/*.ts",
     "app/**/*.tsx",
     "next-env.d.ts",
-    ".next-dev/types/**/*.ts",
-    ".cloudflare/types/**/*.ts"
+    ".next-dev/types/**/*.ts"
   ],
   "exclude": [
     "references",

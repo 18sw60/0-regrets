@@ -11,7 +11,7 @@ import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import { Heart, Search, ShoppingBag, X, ArrowRight, Menu, Headset, Package, Sparkles } from "lucide-react";
 const money = (v: number) => "Rs. " + v.toLocaleString("en-US");
-const categoryOrder: Record<Product["category"], number> = {Hoodies:0,Jackets:1,Trousers:2,Tees:3};
+const categoryOrder: Record<Product["category"], number> = {Hoodies:0,Tracksuits:1,Jackets:2,Trousers:3,Tees:4};
 function pic(id: number, alt: string, hero = false) {
   return (
     <Image
@@ -87,17 +87,17 @@ export default function Store({ productIndex = null, catalog }: { productIndex?:
     );
   }
   const [name, front, rear, price] = items[index]||["",0,0,0];
-  const cats = ["All", "Hoodie", "Jacket", "Trousers", "Tee"];
+  const cats = ["All", "Hoodie", "Tracksuit", "Jacket", "Trousers", "Tee"];
   const links = cats.map((c, i) => (
     <a
       key={c}
-      href={product ? (i === 0 ? "/#shop" : "/collections/" + ["", "hoodies", "jackets", "trousers", "tees"][i]) : "#shop"}
+      href={product ? (i === 0 ? "/#shop" : "/collections/" + ["", "hoodies", "tracksuits", "jackets", "trousers", "tees"][i]) : "#shop"}
       onClick={() => {
         T(c);
         dialog.current?.close();
       }}
     >
-      {["Shop all", "Hoodies", "Jackets", "Trousers", "T-shirts"][i]}
+      {["Shop all", "Hoodies", "Tracksuits", "Jackets", "Trousers", "T-shirts"][i]}
     </a>
   ));
   return (
@@ -173,7 +173,7 @@ export default function Store({ productIndex = null, catalog }: { productIndex?:
           <div className="tabs">
             {cats.map((c, i) => (
               <button key={c} aria-pressed={type === c} onClick={() => T(c)}>
-                {["All", "Hoodies", "Jackets", "Trousers", "T-shirts"][i]}
+                {["All", "Hoodies", "Tracksuits", "Jackets", "Trousers", "T-shirts"][i]}
               </button>
             ))}
           </div>
