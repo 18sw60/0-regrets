@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => ({
       DATABASE_URL: bindings.secret(),
       HYPERDRIVE: bindings.hyperdrive({
         id: "15722f1f2c6e460f82be7c83830c1e62",
+        // Keep query caching disabled in Cloudflare: stock and admin session
+        // reads must reflect database writes immediately.
         // Use the deployed pool only during local development. Keeping this
         // out of the production Worker config avoids drift during deploys.
         ...(mode === "development" ? { dev: { remote: true } } : {}),
